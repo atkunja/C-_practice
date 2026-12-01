@@ -80,6 +80,35 @@ public:
         return pReturn;
     };
 
+    double getSharpeRatio() {
+        double volatility = getVolatility();
+        if (volatility == 0) {
+            return 0;
+        }
+        double average = getAverageReturn();
+        double sharpe_Ratio = ((average / volatility) * sqrt(252));
+        return sharpe_Ratio;
+
+    }
+    double getMaxDrawdown() {
+        if(prices.empty()) {
+            return 0;
+        }
+        double peak = prices[0];
+        double maxDrawdown = 0;
+        double current_drawdown;
+        for (int i = 0; i < prices.size(); i++) {
+            if (prices[i] > peak) {
+                peak = prices[i];
+            }
+            current_drawdown = (((peak - prices[i]) / peak) * 100);
+            if (current_drawdown > maxDrawdown) {
+                maxDrawdown = current_drawdown;
+            }
+        }
+        return maxDrawdown;
+    }
+
 
 
 };
@@ -104,6 +133,7 @@ int main() {
     cout << apple.getVariance() << endl;
     cout << apple.getVolatility() << "%" << endl;
     cout << apple.getAnnualizedVolatility() << "%" << endl;
-
+    cout << apple.getSharpeRatio() << endl;
+    cout << apple.getMaxDrawdown() << '%' << endl;
 
 };
