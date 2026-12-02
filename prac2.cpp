@@ -149,6 +149,23 @@ public:
         return ((covarience) / (volatility1 * volatility2));
 
     }
+    vector<double> getLogReturns() {
+        vector<double> returns;
+        for(int i = 1; i < prices.size(); i++) {
+            double percentage = log(prices[i] / prices[i-1]) ;
+            returns.push_back(percentage);
+        }
+        return returns;
+    }
+
+    double getCompoundedReturn() {
+        vector<double> returns = getLogReturns();
+        double sum = 0;
+        for(int i = 0; i < returns.size(); i++) {
+            sum += returns[i];
+        }
+        return (exp(sum) - 1) * 100;
+    }
 
 
 };
@@ -187,5 +204,12 @@ int main() {
     cout << apple.getMaxDrawdown() << '%' << endl;
     cout << apple.getCovariance(nvidia) << endl;
     cout << apple.getCorrelation(nvidia) << endl;
+
+    vector<double> getLogReturns = apple.getLogReturns();
+
+    for (double r : getLogReturns) {
+        cout << r << "%" << endl;
+    }
+    cout << apple.getCompoundedReturn() << "%" << endl;
 
 };
