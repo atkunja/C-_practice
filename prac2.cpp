@@ -108,7 +108,47 @@ public:
         }
         return maxDrawdown;
     }
+    double getCovariance(Stock& other) {
+        vector<double> returns1 = getDailyReturns();
+        vector<double> returns2 = other.getDailyReturns();
 
+        if (returns1.empty() || returns2.empty() || returns1.size() != returns2.size()) {
+            return 0;
+        }
+
+        double average1 = getAverageReturn();
+        double average2 = other.getAverageReturn();
+
+        double sum = 0;
+
+        for (size_t i = 0; i < returns1.size(); i++) {
+            double difference1 = returns1[i] - average1;
+            double difference2 = returns2[i] - average2;
+
+            sum += difference1 * difference2;
+        }
+
+        return sum / returns1.size();
+    }
+    double getCorrelation(Stock& other) {
+        vector<double> returns1 = getDailyReturns();
+        vector<double> returns2 = other.getDailyReturns();
+        
+        if (returns1.empty() || returns2.empty() || returns1.size() != returns2.size()) {
+            return 0;
+        }
+        double covarience = getCovariance(other);
+        
+        double volatility1 = getVolatility();
+        double volatility2 = other.getVolatility();
+
+        if (volatility1  == 0 || volatility2 == 0) { 
+            return 0;
+        }
+
+        return ((covarience) / (volatility1 * volatility2));
+
+    }
 
 
 };
@@ -121,6 +161,16 @@ int main() {
     apple.addPrice(102);
     apple.addPrice(110);
     apple.addPrice(115);
+
+    Stock nvidia("NVDA");
+
+    nvidia.addPrice(200);
+    nvidia.addPrice(210);
+    nvidia.addPrice(204);
+    nvidia.addPrice(220);
+    nvidia.addPrice(230);
+
+
 
     vector<double> dailyReturns = apple.getDailyReturns();
 
@@ -135,5 +185,7 @@ int main() {
     cout << apple.getAnnualizedVolatility() << "%" << endl;
     cout << apple.getSharpeRatio() << endl;
     cout << apple.getMaxDrawdown() << '%' << endl;
+    cout << apple.getCovariance(nvidia) << endl;
+    cout << apple.getCorrelation(nvidia) << endl;
 
 };
